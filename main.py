@@ -1,3 +1,4 @@
+import asyncio
 import pygame
 
 from copy import deepcopy
@@ -1639,308 +1640,318 @@ def advance_solver():
 # MAIN GAME LOOP
 # =========================================================
 
-running = True
+async def main():
+    global selected_cell
+    global paused
+    global message
+    global speed_mode
+    global last_solver_update
 
-while running:
+    running = True
+
+    while running:
 
     # -----------------------------------------------------
     # EVENTS
     # -----------------------------------------------------
-
-    for event in pygame.event.get():
-
-        if event.type == pygame.QUIT:
-            running = False
-
-        # =================================================
-        # MOUSE INPUT
-        # =================================================
-
-        if event.type == pygame.MOUSEBUTTONDOWN:
-
-            # ---------------------------------------------
-            # MODE BUTTONS
-            # ---------------------------------------------
-
-            if play_mode_button.collidepoint(
-                event.pos
-            ):
-                change_mode("PLAY")
-
-            elif solver_mode_button.collidepoint(
-                event.pos
-            ):
-                change_mode("SOLVER")
-
-            # ---------------------------------------------
-            # DIFFICULTY
-            # ---------------------------------------------
-
-            if mode == "PLAY" and not solving:
-                for level, rect in difficulty_buttons.items():
-                    if rect.collidepoint(event.pos):
-                        change_difficulty(level)
-                        break
-
-            # ---------------------------------------------
-            # BOARD CLICK
-            # ---------------------------------------------
-
-            if not solving:
-
-                clicked_cell = get_clicked_cell(
-                    *event.pos
-                )
-
-                if clicked_cell is not None:
-                    selected_cell = clicked_cell
-
-            # ---------------------------------------------
-            # NUMBER BUTTONS
-            # ---------------------------------------------
-
-            if not solving:
-
-                for number, rect in number_buttons:
-
-                    if rect.collidepoint(
-                        event.pos
-                    ):
-                        enter_number(number)
-
-            # ---------------------------------------------
-            # SOLVE
-            # ---------------------------------------------
-
-            if solve_button.collidepoint(
-                event.pos
-            ):
-                start_solver()
-
-            # ---------------------------------------------
-            # HINT IN PLAY / SINGLE STEP IN SOLVER
-            # ---------------------------------------------
-
-            if step_button.collidepoint(event.pos):
+    
+        for event in pygame.event.get():
+    
+            if event.type == pygame.QUIT:
+                running = False
+    
+            # =================================================
+            # MOUSE INPUT
+            # =================================================
+    
+            if event.type == pygame.MOUSEBUTTONDOWN:
+    
+                # ---------------------------------------------
+                # MODE BUTTONS
+                # ---------------------------------------------
+    
+                if play_mode_button.collidepoint(
+                    event.pos
+                ):
+                    change_mode("PLAY")
+    
+                elif solver_mode_button.collidepoint(
+                    event.pos
+                ):
+                    change_mode("SOLVER")
+    
+                # ---------------------------------------------
+                # DIFFICULTY
+                # ---------------------------------------------
+    
                 if mode == "PLAY" and not solving:
-                    use_hint()
-                else:
-                    step_solver()
-
-            # ---------------------------------------------
-            # NOTES IN PLAY / PAUSE IN SOLVER
-            # ---------------------------------------------
-
-            if pause_button.collidepoint(event.pos):
-                if mode == "PLAY" and not solving:
-                    toggle_notes_mode()
-                elif solving:
-                    paused = not paused
-
-                    if paused:
-                        message = "Solver paused."
-                    else:
-                        message = "Solver resumed."
-
-            # ---------------------------------------------
-            # CLEAR CELL
-            # ---------------------------------------------
-
-            if clear_cell_button.collidepoint(
-                event.pos
-            ):
-                clear_selected()
-
-            # ---------------------------------------------
-            # NEW PUZZLE / CLEAR BOARD
-            # ---------------------------------------------
-
-            if bottom_button.collidepoint(
-                event.pos
-            ):
-
+                    for level, rect in difficulty_buttons.items():
+                        if rect.collidepoint(event.pos):
+                            change_difficulty(level)
+                            break
+    
+                # ---------------------------------------------
+                # BOARD CLICK
+                # ---------------------------------------------
+    
                 if not solving:
-
-                    if mode == "PLAY":
-                        new_play_puzzle()
-
-                    else:
-                        clear_solver_board()
-
-            # ---------------------------------------------
-            # SPEED
-            # ---------------------------------------------
-
-            if mode == "SOLVER" or solving:
-                if slow_button.collidepoint(event.pos):
-                    speed_mode = "Slow"
-                elif normal_button.collidepoint(event.pos):
-                    speed_mode = "Normal"
-                elif fast_button.collidepoint(event.pos):
-                    speed_mode = "Fast"
-
-        # =================================================
-        # KEYBOARD INPUT
-        # =================================================
-
-        if event.type == pygame.KEYDOWN:
-
-            # ---------------------------------------------
-            # SPACE = PAUSE / RESUME
-            # ---------------------------------------------
-
-            if event.key == pygame.K_SPACE:
-
-                if solving:
-                    paused = not paused
-
-            # S = exactly one solver step in Solver Mode.
-            if event.key == pygame.K_s and mode == "SOLVER":
-                step_solver()
-
-            # Play Mode shortcuts: H = hint, N = notes.
-            if event.key == pygame.K_h and mode == "PLAY":
-                use_hint()
-
-            if event.key == pygame.K_n and mode == "PLAY":
-                toggle_notes_mode()
-
-            # ---------------------------------------------
-            # GAME INPUT
-            # ---------------------------------------------
-
-            if not solving:
-
-                if event.key == pygame.K_1:
-                    enter_number(1)
-
-                elif event.key == pygame.K_2:
-                    enter_number(2)
-
-                elif event.key == pygame.K_3:
-                    enter_number(3)
-
-                elif event.key == pygame.K_4:
-                    enter_number(4)
-
-                elif event.key == pygame.K_5:
-                    enter_number(5)
-
-                elif event.key == pygame.K_6:
-                    enter_number(6)
-
-                elif event.key == pygame.K_7:
-                    enter_number(7)
-
-                elif event.key == pygame.K_8:
-                    enter_number(8)
-
-                elif event.key == pygame.K_9:
-                    enter_number(9)
-
-                elif event.key in [
-                    pygame.K_BACKSPACE,
-                    pygame.K_DELETE,
-                ]:
-                    clear_selected()
-
-                # -----------------------------------------
-                # ARROW KEY NAVIGATION
-                # -----------------------------------------
-
-                if selected_cell is not None:
-
-                    row, col = selected_cell
-
-                    if event.key == pygame.K_UP:
-
-                        row = max(
-                            0,
-                            row - 1,
-                        )
-
-                    elif event.key == pygame.K_DOWN:
-
-                        row = min(
-                            8,
-                            row + 1,
-                        )
-
-                    elif event.key == pygame.K_LEFT:
-
-                        col = max(
-                            0,
-                            col - 1,
-                        )
-
-                    elif event.key == pygame.K_RIGHT:
-
-                        col = min(
-                            8,
-                            col + 1,
-                        )
-
-                    selected_cell = (
-                        row,
-                        col,
+    
+                    clicked_cell = get_clicked_cell(
+                        *event.pos
                     )
-
-    # =====================================================
-    # UPDATE SOLVER
-    # =====================================================
-
-    if solving and not paused:
-
-        current_time = pygame.time.get_ticks()
-
-        settings = SPEED_SETTINGS[
-            speed_mode
-        ]
-
-        delay = settings["delay"]
-        steps = settings["steps"]
-
-        if (
-            current_time
-            - last_solver_update
-            >= delay
-        ):
-
-            for _ in range(steps):
-
-                if solving:
-                    advance_solver()
-
-            last_solver_update = (
+    
+                    if clicked_cell is not None:
+                        selected_cell = clicked_cell
+    
+                # ---------------------------------------------
+                # NUMBER BUTTONS
+                # ---------------------------------------------
+    
+                if not solving:
+    
+                    for number, rect in number_buttons:
+    
+                        if rect.collidepoint(
+                            event.pos
+                        ):
+                            enter_number(number)
+    
+                # ---------------------------------------------
+                # SOLVE
+                # ---------------------------------------------
+    
+                if solve_button.collidepoint(
+                    event.pos
+                ):
+                    start_solver()
+    
+                # ---------------------------------------------
+                # HINT IN PLAY / SINGLE STEP IN SOLVER
+                # ---------------------------------------------
+    
+                if step_button.collidepoint(event.pos):
+                    if mode == "PLAY" and not solving:
+                        use_hint()
+                    else:
+                        step_solver()
+    
+                # ---------------------------------------------
+                # NOTES IN PLAY / PAUSE IN SOLVER
+                # ---------------------------------------------
+    
+                if pause_button.collidepoint(event.pos):
+                    if mode == "PLAY" and not solving:
+                        toggle_notes_mode()
+                    elif solving:
+                        paused = not paused
+    
+                        if paused:
+                            message = "Solver paused."
+                        else:
+                            message = "Solver resumed."
+    
+                # ---------------------------------------------
+                # CLEAR CELL
+                # ---------------------------------------------
+    
+                if clear_cell_button.collidepoint(
+                    event.pos
+                ):
+                    clear_selected()
+    
+                # ---------------------------------------------
+                # NEW PUZZLE / CLEAR BOARD
+                # ---------------------------------------------
+    
+                if bottom_button.collidepoint(
+                    event.pos
+                ):
+    
+                    if not solving:
+    
+                        if mode == "PLAY":
+                            new_play_puzzle()
+    
+                        else:
+                            clear_solver_board()
+    
+                # ---------------------------------------------
+                # SPEED
+                # ---------------------------------------------
+    
+                if mode == "SOLVER" or solving:
+                    if slow_button.collidepoint(event.pos):
+                        speed_mode = "Slow"
+                    elif normal_button.collidepoint(event.pos):
+                        speed_mode = "Normal"
+                    elif fast_button.collidepoint(event.pos):
+                        speed_mode = "Fast"
+    
+            # =================================================
+            # KEYBOARD INPUT
+            # =================================================
+    
+            if event.type == pygame.KEYDOWN:
+    
+                # ---------------------------------------------
+                # SPACE = PAUSE / RESUME
+                # ---------------------------------------------
+    
+                if event.key == pygame.K_SPACE:
+    
+                    if solving:
+                        paused = not paused
+    
+                # S = exactly one solver step in Solver Mode.
+                if event.key == pygame.K_s and mode == "SOLVER":
+                    step_solver()
+    
+                # Play Mode shortcuts: H = hint, N = notes.
+                if event.key == pygame.K_h and mode == "PLAY":
+                    use_hint()
+    
+                if event.key == pygame.K_n and mode == "PLAY":
+                    toggle_notes_mode()
+    
+                # ---------------------------------------------
+                # GAME INPUT
+                # ---------------------------------------------
+    
+                if not solving:
+    
+                    if event.key == pygame.K_1:
+                        enter_number(1)
+    
+                    elif event.key == pygame.K_2:
+                        enter_number(2)
+    
+                    elif event.key == pygame.K_3:
+                        enter_number(3)
+    
+                    elif event.key == pygame.K_4:
+                        enter_number(4)
+    
+                    elif event.key == pygame.K_5:
+                        enter_number(5)
+    
+                    elif event.key == pygame.K_6:
+                        enter_number(6)
+    
+                    elif event.key == pygame.K_7:
+                        enter_number(7)
+    
+                    elif event.key == pygame.K_8:
+                        enter_number(8)
+    
+                    elif event.key == pygame.K_9:
+                        enter_number(9)
+    
+                    elif event.key in [
+                        pygame.K_BACKSPACE,
+                        pygame.K_DELETE,
+                    ]:
+                        clear_selected()
+    
+                    # -----------------------------------------
+                    # ARROW KEY NAVIGATION
+                    # -----------------------------------------
+    
+                    if selected_cell is not None:
+    
+                        row, col = selected_cell
+    
+                        if event.key == pygame.K_UP:
+    
+                            row = max(
+                                0,
+                                row - 1,
+                            )
+    
+                        elif event.key == pygame.K_DOWN:
+    
+                            row = min(
+                                8,
+                                row + 1,
+                            )
+    
+                        elif event.key == pygame.K_LEFT:
+    
+                            col = max(
+                                0,
+                                col - 1,
+                            )
+    
+                        elif event.key == pygame.K_RIGHT:
+    
+                            col = min(
+                                8,
+                                col + 1,
+                            )
+    
+                        selected_cell = (
+                            row,
+                            col,
+                        )
+    
+        # =====================================================
+        # UPDATE SOLVER
+        # =====================================================
+    
+        if solving and not paused:
+    
+            current_time = pygame.time.get_ticks()
+    
+            settings = SPEED_SETTINGS[
+                speed_mode
+            ]
+    
+            delay = settings["delay"]
+            steps = settings["steps"]
+    
+            if (
                 current_time
-            )
+                - last_solver_update
+                >= delay
+            ):
+    
+                for _ in range(steps):
+    
+                    if solving:
+                        advance_solver()
+    
+                last_solver_update = (
+                    current_time
+                )
+    
+        # =====================================================
+        # DRAW
+        # =====================================================
+    
+        screen.blit(
+            background_image,
+            (0, 0),
+        )
+    
+        draw_title()
+        draw_mode_buttons()
+        draw_difficulty_buttons()
+        draw_board()
+        draw_status()
+        draw_speed_controls()
+        draw_play_tools_label()
+        draw_number_buttons()
+        draw_action_buttons()
+    
+        pygame.display.update()
+    
+        clock.tick(60)
+    
+    
+    # =========================================================
+    # CLEAN EXIT
+    # =========================================================
+    
+    pygame.quit()
 
-    # =====================================================
-    # DRAW
-    # =====================================================
-
-    screen.blit(
-        background_image,
-        (0, 0),
-    )
-
-    draw_title()
-    draw_mode_buttons()
-    draw_difficulty_buttons()
-    draw_board()
-    draw_status()
-    draw_speed_controls()
-    draw_play_tools_label()
-    draw_number_buttons()
-    draw_action_buttons()
-
-    pygame.display.update()
-
-    clock.tick(60)
-
-
-# =========================================================
-# CLEAN EXIT
-# =========================================================
-
-pygame.quit()
+if __name__ == "__main__":
+    asyncio.run(main())
