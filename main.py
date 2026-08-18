@@ -1,3 +1,313 @@
+Pasted text(20260818-194300).txt
+Document
+Pasted text(20260818-194509).txt
+Document
+Pasted text(20260818-194706).txt
+Document
+my git ignore # Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# macOS
+.DS_Store
+
+# VS Code
+.vscode/
+
+# PyCharm
+.idea/
+
+# Test/cache files
+.pytest_cache/
+.coverage
+
+# Build files
+build/
+dist/
+*.egg-info/ my read is empty my main: my req pygame
+Pasted text(20260818-200400).txt
+Document
+
+That’s completely normal. sudoku/__init__.py can be empty.
+
+Its main purpose is to tell Python that the sudoku folder is a package, so imports like:
+
+from sudoku.board import board_is_valid
+from sudoku.solver import solve_visual
+
+work cleanly.
+
+You do not need to put anything inside it right now.
+
+So this is fine:
+
+sudoku/
+├── __init__.py   ← empty
+├── board.py
+├── puzzles.py
+└── solver.py
+
+If later you wanted, you could expose selected functions from __init__.py, but for your project there’s no need. Empty is perfectly acceptable.
+
+Pasted text(20260818-203218).txt
+Document
+less ai comment more me comments : unnessary line remove idk 
+
+Yeah — the code itself is fine, but the comments are way too structured, which is what makes it feel AI-ish. The repeated:
+
+# =========================================================
+# SOMETHING
+# =========================================================
+
+and comments before almost every tiny action are unnecessary.
+
+I’d make it look more like code you actually wrote while building it: fewer comments, shorter comments, only where they help.
+
+For example, at the top, instead of:
+
+# =========================================================
+# INITIALIZE PYGAME
+# =========================================================
+
+
+pygame.init()
+
+
+
+
+# =========================================================
+# WINDOW
+# =========================================================
+
+just do:
+
+pygame.init()
+
+
+# window setup
+WIDTH = 660
+HEIGHT = 900
+
+Your current file has those large section dividers everywhere.
+
+Same with:
+
+# =========================================================
+# PLAY MODE HELPERS
+# =========================================================
+
+I'd just make it:
+
+# play mode
+
+And this:
+
+# =========================================================
+# SOLVER SPEED
+# =========================================================
+
+can just become:
+
+# solver speed
+Comments I would completely delete
+
+Stuff like this is obvious from the code:
+
+# Selected Play Mode difficulty.
+difficulty = "Medium"
+
+Just:
+
+difficulty = "Medium"
+
+I'd also remove comments like:
+
+# Solver Mode requires at least one clue.
+
+because the next line literally says:
+
+if mode == "SOLVER":
+    if count_numbers(board) == 0:
+
+Same with:
+
+# Reject invalid boards before solving.
+# Preserve the entered clues.
+
+Those are readable from the code itself.
+
+Your main loop is the biggest offender 😭
+
+You currently have comments like:
+
+# -----------------------------------------------------
+# EVENTS
+# -----------------------------------------------------
+
+then:
+
+# =================================================
+# MOUSE INPUT
+# =================================================
+
+then:
+
+# ---------------------------------------------
+# MODE BUTTONS
+# ---------------------------------------------
+
+then difficulty, board click, number buttons, solve, hint, notes, clear cell, etc.
+
+I'd reduce all of that to maybe:
+
+while running:
+    for event in pygame.event.get():
+
+
+        if event.type == pygame.QUIT:
+            running = False
+
+
+        # mouse controls
+        if event.type == pygame.MOUSEBUTTONDOWN:
+
+Then no comments for every individual button.
+
+Later:
+
+        # keyboard controls
+        if event.type == pygame.KEYDOWN:
+
+That's enough.
+
+Keep comments where the logic is actually weird
+
+This is the kind of comment I would keep, but shorten:
+
+Current:
+
+# A full valid board means the final move solved the puzzle.
+# This lets STEP finish on the last actual move instead of
+# requiring one extra click just to detect StopIteration.
+
+I'd write:
+
+# finish on the last move instead of needing an extra STEP
+
+That sounds much more natural and actually explains something non-obvious.
+
+Same here:
+
+# Exhaust the visual solver generator. It mutates
+# solved_board until the completed solution remains.
+
+Could become:
+
+# run the solver through to get the finished board
+for _ in generator:
+    pass
+One actual unnecessary line
+
+I found this:
+
+notes_label = "NOTES ON" if notes_mode else "NOTES OFF"
+
+but notes_label isn't used afterward in draw_status(). The displayed stats use difficulty, time, mistakes, and hints instead.
+
+So delete:
+
+notes_label = "NOTES ON" if notes_mode else "NOTES OFF"
+
+That's genuinely unnecessary.
+
+Don't remove these
+
+Keep:
+
+import asyncio
+
+and:
+
+await asyncio.sleep(0)
+
+because those are now needed for your browser version.
+
+Also keep:
+
+if __name__ == "__main__":
+    asyncio.run(main())
+The style I'd use throughout
+
+More like:
+
+# window setup
+
+
+# colors
+
+
+# fonts
+
+
+# game state
+
+
+# play mode
+
+
+# solver settings
+
+
+# drawing
+
+
+# controls
+
+
+# solver
+
+
+# main loop
+
+And that's basically it. Maybe 10–15 comments total instead of hundreds.
+
+Your functions already have good names like use_hint(), clear_selected(), start_solver(), draw_board(), etc., so the code usually explains itself.
+
+If you want, I can take this exact main.py you uploaded and give you a cleaned version with the unnecessary comments/lines removed without changing how the game works.
+
+give me the entire fie 
+
+Done — I cleaned the entire main.py for you.
+
+I kept the game logic the same, but removed the huge template-looking comment dividers, most obvious comments/docstrings, and the unused notes_label line from draw_status(). Your original had a lot of repeated section headers and comments around self-explanatory code.
+
+The remaining comments are short and more natural, like:
+
+# game state
+# solver speed
+# get the finished board
+# keep the clues the user entered
+
+I also checked the cleaned file and it passes Python syntax compilation.
+
+Replace your current main.py with this one:
+
+Download cleaned main.py
+
+I did not remove asyncio, await asyncio.sleep(0), or the browser-related code, so your GitHub Pages version should still work. 
+
+main.py
+Code
+
+Library
+/
+main.py
 import asyncio
 import pygame
 
@@ -16,17 +326,10 @@ from sudoku.puzzles import (
     get_blank_board,
 )
 
-
-# =========================================================
-# INITIALIZE PYGAME
-# =========================================================
+# setup
 
 pygame.init()
 
-
-# =========================================================
-# WINDOW
-# =========================================================
 
 WIDTH = 660
 HEIGHT = 900
@@ -36,10 +339,7 @@ pygame.display.set_caption("Sudoku Solver & Backtracking Visualizer")
 
 clock = pygame.time.Clock()
 
-
-# =========================================================
-# ASSETS
-# =========================================================
+# assets
 
 ASSETS = Path(__file__).parent / "assets"
 FONT_DIR = ASSETS / "fonts"
@@ -53,10 +353,7 @@ background_image = pygame.transform.smoothscale(
     (WIDTH, HEIGHT),
 )
 
-
-# =========================================================
-# COLORS
-# =========================================================
+# colors
 
 CELL_COLOR = (240, 248, 252)
 RELATED_COLOR = (215, 237, 247)
@@ -82,13 +379,9 @@ ERROR_COLOR = (213, 72, 86)
 
 TEXT_COLOR = (40, 89, 129)
 
-
-# =========================================================
-# FONTS
-# =========================================================
+# fonts
 
 def load_font(path, size, fallback_name="Arial", bold=False):
-    """Load a custom font or fall back to a system font."""
 
     try:
         return pygame.font.Font(str(path), size)
@@ -145,10 +438,7 @@ candidate_font = load_font(
     13,
 )
 
-
-# =========================================================
-# BOARD LAYOUT
-# =========================================================
+# board layout
 
 GRID_SIZE = 450
 CELL_SIZE = GRID_SIZE // 9
@@ -156,46 +446,29 @@ CELL_SIZE = GRID_SIZE // 9
 GRID_X = (WIDTH - GRID_SIZE) // 2
 GRID_Y = 160
 
-
-# =========================================================
-# GAME MODE
-# =========================================================
+# game state
 
 mode = "PLAY"
 
-# Selected Play Mode difficulty.
 difficulty = "Medium"
 
-
-# =========================================================
-# PLAY MODE HELPERS
-# =========================================================
+# play mode
 
 def build_solution(puzzle):
-    """Return a solved copy of a Play Mode puzzle."""
 
     solved_board = deepcopy(puzzle)
     generator = solve_visual(solved_board)
 
-    # Exhaust the visual solver generator. It mutates
-    # solved_board until the completed solution remains.
+    # get the finished board
     for _ in generator:
         pass
 
     return solved_board
 
 
-# =========================================================
-# CREATE INITIAL BOARD
-# =========================================================
-
 original_board, board = get_play_puzzle(difficulty)
 solution_board = build_solution(original_board)
 
-
-# =========================================================
-# GAME STATE
-# =========================================================
 
 selected_cell = None
 
@@ -216,14 +489,12 @@ active_action = None
 step_count = 0
 backtrack_count = 0
 
-# Play Mode tracking
 mistakes = 0
 game_start_time = pygame.time.get_ticks()
 game_end_time = None
 wrong_cell = None
 wrong_cell_until = 0
 
-# Play Mode help tools
 hints_remaining = 3
 notes_mode = False
 player_notes = [[set() for _ in range(9)] for _ in range(9)]
@@ -231,7 +502,6 @@ hint_cells = set()
 
 
 def reset_play_tracking():
-    """Reset timer, mistakes, hints and notes for a new Play Mode puzzle."""
 
     global solution_board
     global mistakes
@@ -257,7 +527,6 @@ def reset_play_tracking():
 
 
 def get_elapsed_seconds():
-    """Return the current Play Mode elapsed time in seconds."""
 
     end_time = game_end_time
 
@@ -268,7 +537,6 @@ def get_elapsed_seconds():
 
 
 def format_time(total_seconds):
-    """Format elapsed seconds as MM:SS."""
 
     minutes = total_seconds // 60
     seconds = total_seconds % 60
@@ -277,7 +545,6 @@ def format_time(total_seconds):
 
 
 def remove_peer_notes(row, col, number):
-    """Remove a solved number from notes in the same row, column and box."""
 
     if mode != "PLAY":
         return
@@ -295,7 +562,6 @@ def remove_peer_notes(row, col, number):
 
 
 def toggle_notes_mode():
-    """Toggle manual pencil notes in Play Mode."""
 
     global notes_mode
     global message
@@ -312,7 +578,6 @@ def toggle_notes_mode():
 
 
 def use_hint():
-    """Reveal the correct value of the selected Play Mode cell."""
 
     global hints_remaining
     global message
@@ -365,10 +630,7 @@ def use_hint():
             f"{hints_remaining} hint(s) left."
         )
 
-
-# =========================================================
-# SOLVER SPEED
-# =========================================================
+# solver speed
 
 speed_mode = "Normal"
 
@@ -389,10 +651,7 @@ SPEED_SETTINGS = {
 
 last_solver_update = 0
 
-
-# =========================================================
-# MODE BUTTONS
-# =========================================================
+# buttons
 
 play_mode_button = pygame.Rect(
     190,
@@ -408,7 +667,6 @@ solver_mode_button = pygame.Rect(
     38,
 )
 
-# Difficulty gets its own centered row so the header does not feel cramped.
 easy_button = pygame.Rect(196, 120, 84, 30)
 medium_button = pygame.Rect(288, 120, 84, 30)
 hard_button = pygame.Rect(380, 120, 84, 30)
@@ -421,7 +679,6 @@ difficulty_buttons = {
 
 
 def change_difficulty(new_difficulty):
-    """Change Play Mode difficulty and immediately load a new puzzle."""
 
     global difficulty
     global original_board
@@ -452,7 +709,6 @@ def change_difficulty(new_difficulty):
 
 
 def change_mode(new_mode):
-    """Switch between Play Mode and Solver Mode."""
 
     global mode
     global original_board
@@ -507,10 +763,7 @@ def change_mode(new_mode):
             "from your Sudoku puzzle."
         )
 
-
-# =========================================================
-# DRAW TITLE
-# =========================================================
+# drawing
 
 def draw_title():
     title = title_font.render(
@@ -539,10 +792,6 @@ def draw_title():
         ),
     )
 
-
-# =========================================================
-# DRAW MODE BUTTONS
-# =========================================================
 
 def draw_mode_buttons():
 
@@ -595,12 +844,7 @@ def draw_mode_buttons():
     )
 
 
-# =========================================================
-# DRAW DIFFICULTY BUTTONS
-# =========================================================
-
 def draw_difficulty_buttons():
-    """Draw a centered Easy / Medium / Hard segmented control."""
 
     if mode != "PLAY":
         return
@@ -616,7 +860,6 @@ def draw_difficulty_buttons():
             border_radius=14,
         )
 
-        # A subtle outline makes the three choices read as one control.
         pygame.draw.rect(
             screen,
             THICK_GRID,
@@ -637,12 +880,7 @@ def draw_difficulty_buttons():
         )
 
 
-# =========================================================
-# CELL COLOR
-# =========================================================
-
 def get_cell_color(row, col):
-    """Determine the background color for a Sudoku cell."""
 
     color = CELL_COLOR
 
@@ -684,10 +922,6 @@ def get_cell_color(row, col):
     return color
 
 
-# =========================================================
-# DRAW BOARD
-# =========================================================
-
 def draw_board():
 
     for row in range(9):
@@ -712,9 +946,6 @@ def draw_board():
 
             value = board[row][col]
 
-            # -------------------------------------------------
-            # DRAW NUMBER
-            # -------------------------------------------------
 
             if value != 0:
 
@@ -740,16 +971,12 @@ def draw_board():
                     ),
                 )
 
-            # -------------------------------------------------
-            # DRAW AUTOMATIC CANDIDATE NOTES
-            # -------------------------------------------------
 
             if value == 0:
 
                 if mode == "PLAY" and not solving:
                     candidates = sorted(player_notes[row][col])
                 else:
-                    # Solver Mode keeps the automatic candidate display.
                     candidates = get_candidates(board, row, col)
 
                 for candidate in candidates:
@@ -782,9 +1009,6 @@ def draw_board():
                         ),
                     )
 
-            # -------------------------------------------------
-            # SHOW REMOVED NUMBER DURING BACKTRACK
-            # -------------------------------------------------
 
             if (
                 active_cell == (row, col)
@@ -804,9 +1028,6 @@ def draw_board():
                     ),
                 )
 
-    # ---------------------------------------------------------
-    # DRAW GRID LINES
-    # ---------------------------------------------------------
 
     for i in range(10):
 
@@ -847,10 +1068,6 @@ def draw_board():
         )
 
 
-# =========================================================
-# STATUS DISPLAY
-# =========================================================
-
 def draw_status():
 
     text = status_font.render(
@@ -869,7 +1086,6 @@ def draw_status():
     if mode == "PLAY" and not solving:
         elapsed = format_time(get_elapsed_seconds())
 
-        notes_label = "NOTES ON" if notes_mode else "NOTES OFF"
         stats_text = (
             f"{difficulty.upper()}   "
             f"TIME: {elapsed}   "
@@ -895,10 +1111,6 @@ def draw_status():
         ),
     )
 
-
-# =========================================================
-# SPEED CONTROLS
-# =========================================================
 
 slow_button = pygame.Rect(
     250,
@@ -986,7 +1198,6 @@ def draw_speed_controls():
 
 
 def draw_play_tools_label():
-    """Show compact Play Mode help where solver speed controls normally live."""
 
     if mode != "PLAY" or solving:
         return
@@ -999,10 +1210,6 @@ def draw_play_tools_label():
     )
     screen.blit(label, label.get_rect(center=(WIDTH // 2, 692)))
 
-
-# =========================================================
-# NUMBER PAD
-# =========================================================
 
 BUTTON_SIZE = 42
 BUTTON_GAP = 7
@@ -1087,10 +1294,6 @@ def draw_number_buttons():
             ),
         )
 
-
-# =========================================================
-# ACTION BUTTONS
-# =========================================================
 
 solve_button = pygame.Rect(
     345,
@@ -1183,7 +1386,6 @@ def draw_action_buttons():
         )
 
     else:
-        # Solver Mode keeps STEP for one-action-at-a-time visualization.
         draw_action_button(
             step_button,
             "STEP",
@@ -1222,16 +1424,12 @@ def draw_action_buttons():
             BUTTON_DARK,
         )
 
-
-# =========================================================
-# INTERACTION
-# =========================================================
+# controls
 
 def get_clicked_cell(
     mouse_x,
     mouse_y,
 ):
-    """Convert a mouse click into a board row and column."""
 
     if (
         GRID_X <= mouse_x < GRID_X + GRID_SIZE
@@ -1253,7 +1451,6 @@ def get_clicked_cell(
 
 
 def enter_number(number):
-    """Enter a number into the selected Sudoku cell."""
 
     global message
     global mistakes
@@ -1280,7 +1477,6 @@ def enter_number(number):
         return
 
     if mode == "PLAY":
-        # Stop accepting moves after the player has completed the puzzle.
         if game_end_time is not None:
             return
 
@@ -1338,8 +1534,6 @@ def enter_number(number):
 
         return
 
-    # Solver Mode accepts clues as entered, then validates the
-    # board when the visual solver is started.
     board[row][col] = number
     message = (
         f"Added clue {number} at row {row + 1}, "
@@ -1348,7 +1542,6 @@ def enter_number(number):
 
 
 def clear_selected():
-    """Clear the currently selected cell."""
 
     global message
 
@@ -1386,7 +1579,6 @@ def clear_selected():
 
 
 def clear_solver_board():
-    """Reset Solver Mode to a blank board."""
 
     global original_board
     global board
@@ -1411,7 +1603,6 @@ def clear_solver_board():
 
 
 def new_play_puzzle():
-    """Load another random Play Mode puzzle."""
 
     global original_board
     global board
@@ -1434,7 +1625,6 @@ def new_play_puzzle():
 
 
 def count_numbers(board_to_count):
-    """Count the filled cells in a board."""
 
     total = 0
 
@@ -1447,17 +1637,9 @@ def count_numbers(board_to_count):
 
     return total
 
-
-# =========================================================
-# SOLVER CONTROL
-# =========================================================
+# solver
 
 def start_solver(start_paused=False):
-    """Prepare and start the visual Sudoku solver.
-
-    When start_paused is True, the solver is initialized for manual
-    stepping and will not advance until STEP is pressed again.
-    """
 
     global solving
     global paused
@@ -1479,7 +1661,6 @@ def start_solver(start_paused=False):
     if solving:
         return
 
-    # Solver Mode requires at least one clue.
     if mode == "SOLVER":
 
         if count_numbers(board) == 0:
@@ -1491,7 +1672,6 @@ def start_solver(start_paused=False):
 
             return
 
-    # Reject invalid boards before solving.
     if not board_is_valid(board):
 
         message = (
@@ -1502,11 +1682,10 @@ def start_solver(start_paused=False):
 
         return
 
-    # Preserve the entered clues.
     if mode == "SOLVER":
+        # keep the clues the user entered
         original_board = deepcopy(board)
 
-    # Using the visual solver ends the manual Play Mode timer.
     if mode == "PLAY" and game_end_time is None:
         game_end_time = pygame.time.get_ticks()
         notes_mode = False
@@ -1541,25 +1720,21 @@ def start_solver(start_paused=False):
 
 
 def step_solver():
-    """Advance exactly one placement/backtrack action per click."""
 
     global paused
 
-    # If the solver has not started yet, initialize it in a paused state.
     if not solving:
         start_solver(start_paused=True)
 
     if not solving:
-        # start_solver may reject an empty/invalid Solver Mode board.
         return
 
-    # Manual stepping always leaves the solver paused between clicks.
+    # stay paused between manual steps
     paused = True
     advance_solver()
 
 
 def advance_solver():
-    """Advance the solver generator by one visual step."""
 
     global solving
 
@@ -1592,9 +1767,7 @@ def advance_solver():
                 f"column {col + 1}"
             )
 
-            # A full valid board means the final move solved the puzzle.
-            # This lets STEP finish on the last actual move instead of
-            # requiring one extra click just to detect StopIteration.
+            # stop on the final move so STEP doesn't need an extra click
             if all(value != 0 for board_row in board for value in board_row):
                 solving = False
                 message = (
@@ -1635,10 +1808,7 @@ def advance_solver():
                 "This puzzle has no solution."
             )
 
-
-# =========================================================
-# MAIN GAME LOOP
-# =========================================================
+# main loop
 
 async def main():
     global selected_cell
@@ -1651,287 +1821,233 @@ async def main():
 
     while running:
 
-    # -----------------------------------------------------
-    # EVENTS
-    # -----------------------------------------------------
-    
+
         for event in pygame.event.get():
-    
+
             if event.type == pygame.QUIT:
                 running = False
-    
-            # =================================================
-            # MOUSE INPUT
-            # =================================================
-    
+
+
             if event.type == pygame.MOUSEBUTTONDOWN:
-    
-                # ---------------------------------------------
-                # MODE BUTTONS
-                # ---------------------------------------------
-    
+
+
                 if play_mode_button.collidepoint(
                     event.pos
                 ):
                     change_mode("PLAY")
-    
+
                 elif solver_mode_button.collidepoint(
                     event.pos
                 ):
                     change_mode("SOLVER")
-    
-                # ---------------------------------------------
-                # DIFFICULTY
-                # ---------------------------------------------
-    
+
+
                 if mode == "PLAY" and not solving:
                     for level, rect in difficulty_buttons.items():
                         if rect.collidepoint(event.pos):
                             change_difficulty(level)
                             break
-    
-                # ---------------------------------------------
-                # BOARD CLICK
-                # ---------------------------------------------
-    
+
+
                 if not solving:
-    
+
                     clicked_cell = get_clicked_cell(
                         *event.pos
                     )
-    
+
                     if clicked_cell is not None:
                         selected_cell = clicked_cell
-    
-                # ---------------------------------------------
-                # NUMBER BUTTONS
-                # ---------------------------------------------
-    
+
+
                 if not solving:
-    
+
                     for number, rect in number_buttons:
-    
+
                         if rect.collidepoint(
                             event.pos
                         ):
                             enter_number(number)
-    
-                # ---------------------------------------------
-                # SOLVE
-                # ---------------------------------------------
-    
+
+
                 if solve_button.collidepoint(
                     event.pos
                 ):
                     start_solver()
-    
-                # ---------------------------------------------
-                # HINT IN PLAY / SINGLE STEP IN SOLVER
-                # ---------------------------------------------
-    
+
+
                 if step_button.collidepoint(event.pos):
                     if mode == "PLAY" and not solving:
                         use_hint()
                     else:
                         step_solver()
-    
-                # ---------------------------------------------
-                # NOTES IN PLAY / PAUSE IN SOLVER
-                # ---------------------------------------------
-    
+
+
                 if pause_button.collidepoint(event.pos):
                     if mode == "PLAY" and not solving:
                         toggle_notes_mode()
                     elif solving:
                         paused = not paused
-    
+
                         if paused:
                             message = "Solver paused."
                         else:
                             message = "Solver resumed."
-    
-                # ---------------------------------------------
-                # CLEAR CELL
-                # ---------------------------------------------
-    
+
+
                 if clear_cell_button.collidepoint(
                     event.pos
                 ):
                     clear_selected()
-    
-                # ---------------------------------------------
-                # NEW PUZZLE / CLEAR BOARD
-                # ---------------------------------------------
-    
+
+
                 if bottom_button.collidepoint(
                     event.pos
                 ):
-    
+
                     if not solving:
-    
+
                         if mode == "PLAY":
                             new_play_puzzle()
-    
+
                         else:
                             clear_solver_board()
-    
-                # ---------------------------------------------
-                # SPEED
-                # ---------------------------------------------
-    
+
+
                 if mode == "SOLVER" or solving:
                     if slow_button.collidepoint(event.pos):
                         speed_mode = "Slow"
                     elif normal_button.collidepoint(event.pos):
+# solver speed
+
                         speed_mode = "Normal"
                     elif fast_button.collidepoint(event.pos):
                         speed_mode = "Fast"
-    
-            # =================================================
-            # KEYBOARD INPUT
-            # =================================================
-    
+
+
             if event.type == pygame.KEYDOWN:
-    
-                # ---------------------------------------------
-                # SPACE = PAUSE / RESUME
-                # ---------------------------------------------
-    
+
+
                 if event.key == pygame.K_SPACE:
-    
+
                     if solving:
                         paused = not paused
-    
-                # S = exactly one solver step in Solver Mode.
+
                 if event.key == pygame.K_s and mode == "SOLVER":
                     step_solver()
-    
-                # Play Mode shortcuts: H = hint, N = notes.
+
                 if event.key == pygame.K_h and mode == "PLAY":
                     use_hint()
-    
+
                 if event.key == pygame.K_n and mode == "PLAY":
                     toggle_notes_mode()
-    
-                # ---------------------------------------------
-                # GAME INPUT
-                # ---------------------------------------------
-    
+
+
                 if not solving:
-    
+
                     if event.key == pygame.K_1:
                         enter_number(1)
-    
+
                     elif event.key == pygame.K_2:
                         enter_number(2)
-    
+
                     elif event.key == pygame.K_3:
                         enter_number(3)
-    
+
                     elif event.key == pygame.K_4:
                         enter_number(4)
-    
+
                     elif event.key == pygame.K_5:
                         enter_number(5)
-    
+
                     elif event.key == pygame.K_6:
                         enter_number(6)
-    
+
                     elif event.key == pygame.K_7:
                         enter_number(7)
-    
+
                     elif event.key == pygame.K_8:
                         enter_number(8)
-    
+
                     elif event.key == pygame.K_9:
                         enter_number(9)
-    
+
                     elif event.key in [
                         pygame.K_BACKSPACE,
                         pygame.K_DELETE,
                     ]:
                         clear_selected()
-    
-                    # -----------------------------------------
-                    # ARROW KEY NAVIGATION
-                    # -----------------------------------------
-    
+
+
                     if selected_cell is not None:
-    
+
                         row, col = selected_cell
-    
+
                         if event.key == pygame.K_UP:
-    
+
                             row = max(
                                 0,
                                 row - 1,
                             )
-    
+
                         elif event.key == pygame.K_DOWN:
-    
+
                             row = min(
                                 8,
                                 row + 1,
                             )
-    
+
                         elif event.key == pygame.K_LEFT:
-    
+
                             col = max(
                                 0,
                                 col - 1,
                             )
-    
+
                         elif event.key == pygame.K_RIGHT:
-    
+
                             col = min(
                                 8,
                                 col + 1,
                             )
-    
+
                         selected_cell = (
                             row,
                             col,
                         )
-    
-        # =====================================================
-        # UPDATE SOLVER
-        # =====================================================
-    
+
+
         if solving and not paused:
-    
+
             current_time = pygame.time.get_ticks()
-    
+
             settings = SPEED_SETTINGS[
                 speed_mode
             ]
-    
+
             delay = settings["delay"]
             steps = settings["steps"]
-    
+
             if (
                 current_time
                 - last_solver_update
                 >= delay
             ):
-    
+
                 for _ in range(steps):
-    
+
                     if solving:
                         advance_solver()
-    
+
                 last_solver_update = (
                     current_time
                 )
-    
-        # =====================================================
-        # DRAW
-        # =====================================================
-    
+
+
         screen.blit(
             background_image,
             (0, 0),
         )
-    
+
         draw_title()
         draw_mode_buttons()
         draw_difficulty_buttons()
@@ -1941,17 +2057,15 @@ async def main():
         draw_play_tools_label()
         draw_number_buttons()
         draw_action_buttons()
-    
+
         pygame.display.update()
 
         clock.tick(60)
 
+        # lets the browser update each frame
         await asyncio.sleep(0)
-    
-    # =========================================================
-    # CLEAN EXIT
-    # =========================================================
-    
+
+
     pygame.quit()
 
 if __name__ == "__main__":
