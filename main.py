@@ -1943,9 +1943,10 @@ async def main():
         draw_action_buttons()
     
         pygame.display.update()
-    
+
         clock.tick(60)
-    
+
+        await asyncio.sleep(0)
     
     # =========================================================
     # CLEAN EXIT
