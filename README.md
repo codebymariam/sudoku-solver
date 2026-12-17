@@ -4,11 +4,22 @@ An interactive Sudoku game and algorithm visualizer built with **Python** and **
 
 The project combines a playable Sudoku game with a visual backtracking solver, allowing users to either solve puzzles themselves or watch the algorithm work through a Sudoku step by step.
 
+<p align="center">
+  <img src=".github/screenshots/solver-demo.gif" width="400" alt="The backtracking solver filling in a Hard puzzle, placing numbers and backing out of dead ends until the board is solved">
+</p>
+
 ## Play Online
 
 **[Play Sudoku Solver](https://codebymariam.github.io/sudoku-solver/)**
 
 No installation required.
+
+## Screenshots
+
+| Play Mode | Backtracking | Solved |
+|:---:|:---:|:---:|
+| <img src=".github/screenshots/play-mode.png" width="260" alt="Play Mode: a Medium puzzle in progress with a hint, pencil notes and the selected row, column and box highlighted"> | <img src=".github/screenshots/solver-backtracking.png" width="260" alt="Solver Mode: the algorithm hits a dead end and removes a number, shown in red"> | <img src=".github/screenshots/solver-solved.png" width="260" alt="Solver Mode: the finished board with the step and backtrack counts"> |
+| Hints, pencil notes, timer and mistake tracking | A dead end turns red as the solver backs out | Solved in 161 steps with 53 backtracks |
 
 ## Features
 
