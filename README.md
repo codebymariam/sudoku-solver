@@ -1,18 +1,23 @@
-# Sudoku Solver & Backtracking Visualizer
+<h1 align="center">Sudoku Solver & Backtracking Visualizer</h1>
 
-An interactive Sudoku game and algorithm visualizer built with **Python** and **Pygame**.
+<p align="center">
+  Play Sudoku yourself, or watch a backtracking algorithm solve it one move at a time.<br>
+  Built with Python and Pygame, and playable in the browser.
+</p>
 
-The project combines a playable Sudoku game with a visual backtracking solver, allowing users to either solve puzzles themselves or watch the algorithm work through a Sudoku step by step.
+<p align="center">
+  <a href="https://codebymariam.github.io/sudoku-solver/"><img src="https://img.shields.io/badge/Play_in_your_browser-269dd5?style=for-the-badge" alt="Play in your browser"></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/Pygame-2.6.1-2f9e44" alt="Pygame 2.6.1">
+  <img src="https://img.shields.io/badge/Web-WebAssembly-654ff0?logo=webassembly&logoColor=white" alt="Runs in the browser with WebAssembly">
+</p>
 
 <p align="center">
   <img src=".github/screenshots/solver-demo.gif" width="400" alt="The backtracking solver filling in a Hard puzzle, placing numbers and backing out of dead ends until the board is solved">
 </p>
-
-## Play Online
-
-**[Play Sudoku Solver](https://codebymariam.github.io/sudoku-solver/)**
-
-No installation required.
 
 ## Screenshots
 
@@ -23,153 +28,100 @@ No installation required.
 
 ## Features
 
-### Play Mode
+<table>
+<tr>
+<th width="50%">🎮 Play Mode</th>
+<th width="50%">🧠 Solver Mode</th>
+</tr>
+<tr>
+<td valign="top">
 
-* Easy, Medium, and Hard puzzles
-* Interactive Sudoku board
-* Timer
-* Mistake tracking
-* 3 hints per puzzle
-* Pencil notes
-* Cell highlighting
-* Keyboard and mouse controls
-* New random puzzles
+- Easy, Medium and Hard puzzles
+- Timer and mistake tracking
+- 3 hints per puzzle
+- Pencil notes
+- Highlighting for the selected row, column and box
+- New random puzzle at any time
+- Keyboard and mouse controls
 
-### Solver Mode
+</td>
+<td valign="top">
 
-* Enter your own Sudoku puzzle
-* Visualize the backtracking algorithm
-* Watch numbers being placed and removed
-* Step through the algorithm one move at a time
-* Pause and resume solving
-* Slow, Normal, and Fast visualization speeds
-* Step and backtrack counters
-* Invalid board detection
-* Unsolvable puzzle detection
+- Enter any Sudoku puzzle
+- Watch numbers being placed and removed
+- Step through one move at a time
+- Pause and resume
+- Slow, Normal and Fast speeds
+- Step and backtrack counters
+- Detects invalid and unsolvable puzzles
 
-## How the Solver Works
+</td>
+</tr>
+</table>
 
-The Sudoku solver uses a **backtracking algorithm**.
+## How the solver works
 
-The algorithm:
+The solver uses recursive **backtracking** with the **Minimum Remaining Values** (MRV) heuristic:
 
-1. Finds an empty cell.
-2. Determines which numbers are valid for that position.
-3. Tries a valid number.
-4. Continues solving the remaining cells.
-5. If it reaches a dead end, it removes the previous number and tries another option.
-6. Repeats until the puzzle is solved or no solution exists.
+1. Pick the empty cell with the fewest valid numbers.
+2. Place one of those numbers and move on to the next cell.
+3. If a cell has no valid numbers left, that's a dead end. Undo the last choice (backtrack) and try the next option.
+4. Repeat until the board is full, or until every option has failed and the puzzle has no solution.
 
-The visualizer exposes these placement and backtracking steps so the solving process can be watched in real time.
+The solver is a Python generator (`solve_visual`) that yields each placement and backtrack as a separate step. That's what lets the game animate the search, pause it, or advance it one step at a time.
 
-## Technologies
+## Controls
 
-* Python
-* Pygame
-* Backtracking algorithms
-* Git & GitHub
-* GitHub Pages
-* Pygbag / WebAssembly
+| Input | Action |
+|---|---|
+| Click a cell, then a number on the pad | Enter a number |
+| `1`–`9` | Enter a number |
+| `Backspace` / `Delete` | Clear a cell |
+| Arrow keys | Move between cells |
+| `H` | Use a hint (Play Mode) |
+| `N` | Turn notes on or off (Play Mode) |
+| `S` | Advance one solver step (Solver Mode) |
+| `Space` | Pause or resume the solver |
 
-## Project Structure
-
-```text
-sudoku-solver/
-│
-├── assets/
-│   ├── background.png
-│   └── fonts/
-│
-├── sudoku/
-│   ├── __init__.py
-│   ├── board.py
-│   ├── puzzles.py
-│   └── solver.py
-│
-├── main.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
-
-### Main Components
-
-**`main.py`**
-Handles the Pygame interface, user input, game modes, controls, animations, and solver visualization.
-
-**`sudoku/board.py`**
-Contains board validation and candidate-number logic.
-
-**`sudoku/solver.py`**
-Contains the backtracking Sudoku solver and generates the individual solving steps used by the visualizer.
-
-**`sudoku/puzzles.py`**
-Stores and provides Sudoku puzzles for the different difficulty levels.
-
-## 💻 Run Locally
-
-Clone the repository:
+## Run locally
 
 ```bash
 git clone https://github.com/codebymariam/sudoku-solver.git
 cd sudoku-solver
-```
-
-Create a virtual environment:
-
-```bash
 python3 -m venv .venv
 source .venv/bin/activate
-```
-
-Install the dependencies:
-
-```bash
 pip install -r requirements.txt
-```
-
-Run the application:
-
-```bash
 python3 main.py
 ```
 
-## Controls
+## Project structure
 
-### Mouse
+```text
+sudoku-solver/
+├── main.py            # Pygame interface: modes, input, drawing and solver animation
+├── sudoku/
+│   ├── board.py       # Board validation and candidate numbers
+│   ├── solver.py      # Backtracking solver that yields each step
+│   └── puzzles.py     # Puzzle bank for Easy, Medium and Hard
+├── assets/            # Background image and pixel fonts
+└── requirements.txt
+```
 
-Click a cell and choose a number from the number pad.
+## Built with
 
-### Keyboard
+- **Python** and **Pygame** for the game
+- **Pygbag**, which packages the game as WebAssembly so it runs in the browser
+- **GitHub Actions** and **GitHub Pages**, which rebuild and publish the web version on every push to `main`
 
-* `1–9` — enter a number
-* `Backspace / Delete` — clear a cell
-* `Arrow Keys` — move between cells
-* `H` — use a hint in Play Mode
-* `N` — toggle notes in Play Mode
-* `S` — advance one solver step in Solver Mode
-* `Space` — pause or resume the solver
+## What I learned
 
-## Web Version
-
-The browser version is deployed through **GitHub Pages** and allows the Pygame application to run directly in the browser.
-
-**Live Demo:**
-https://codebymariam.github.io/sudoku-solver/
-
-## What I Learned
-
-This project helped me practice:
-
-* Recursive backtracking
-* Algorithm visualization
-* Separating application logic into Python modules
-* Event driven programming with Pygame
-* State management for interactive applications
-* Git and GitHub workflows
-* Deploying a Python/Pygame application to the web
+- Recursive backtracking and the MRV heuristic
+- Visualizing an algorithm step by step with a generator
+- Splitting application logic into Python modules
+- Event-driven programming and state management in Pygame
+- Git and GitHub workflows
+- Deploying a Python game to the web
 
 ## Author
 
-**Mariam**
-GitHub: [@codebymariam](https://github.com/codebymariam)
+**Mariam** · [@codebymariam](https://github.com/codebymariam)
